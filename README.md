@@ -291,11 +291,13 @@
    - `GetValue()` возвращает `(double)_nom / _den`.
    - `SetNumerator(int nom)` устанавливает `_nom`.
    - `SetDenominator(int den)` устанавливает `Den` (с проверкой и нормализацией знака).
-3. Создать класс `CachedFraction`, реализующий `IFractionValue`:
-   - Хранит `_nom`, `_den`, `double? _cachedValue`.
-   - `GetValue()`: если `_cachedValue == null`, вычисляет `(double)_nom / _den` и сохраняет; возвращает `_cachedValue.Value`.
-   - `SetNumerator`/`SetDenominator` сбрасывают `_cachedValue = null`.
-4. В `Main` создать `CachedFraction`, вызвать `GetValue()`, изменить числитель, снова вызвать `GetValue()` — убедиться, что кэш сброшен.
+3. Создать класс `CachedFraction`, реализующий `IFractionValue` (паттерн Decorator):
+   - Хранит ссылку `_inner` на оборачиваемый объект `IFractionValue` и поле `double? _cachedValue`.
+   - В конструкторе проверяет `inner` на `null`.
+   - `GetValue()`: если `_cachedValue == null`, вызывает `_inner.GetValue()` и сохраняет результат; возвращает `_cachedValue.Value`.
+   - `SetNumerator(int nom)` делегирует `_inner.SetNumerator(nom)` и сбрасывает `_cachedValue = null`.
+   - `SetDenominator(int den)` делегирует `_inner.SetDenominator(den)` и сбрасывает `_cachedValue = null`.
+4. В `Main` создать `Fraction`, обернуть его в `CachedFraction`, вызвать `GetValue()`, изменить числитель через декоратор, снова вызвать `GetValue()` — убедиться, что кэш сброшен.
 
 #### Тестирование
 
